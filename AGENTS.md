@@ -1,0 +1,59 @@
+# AGENTS.md — openload-ui-reflex
+
+## What this repo is
+
+The OpenLoad web UI (Reflex). It is an **adapter**: one consumer of `openload-core`'s HTTP
+contract. A different framework is a *new repository of the same shape*, not a change here.
+
+## What this repo owns
+
+| Path | Contents |
+|---|---|
+| `openload/pages/**` | one sub-package per page; registered in `pages/__init__.py` |
+| `openload/states/**` | `rx.State` subclasses, one per page; registered in `states/__init__.py` |
+| `openload/core/api/**` | httpx clients, one per backend resource |
+| `openload/core/entities/**`, `openload/shared/models/**` | Pydantic models mirroring backend DTOs |
+| `openload/shared/**` | components, constants, utils |
+| `rxconfig.py`, `ruff.toml`, `requirements*.txt`, `Dockerfile`, `tests/` | project setup |
+
+## What this repo must NOT contain
+
+- No database access, no SQL, no domain rules that belong to `openload-core`.
+- No knowledge of `openload-core` internals — only the HTTP contract.
+- Never edit generated output: `.web/`, `.states/`, `__pycache__/`.
+
+## The only coupling
+
+`BACKEND_URL`, read in `openload/core/api/_base.py` (default
+`http://openload-backend:8182`). Everything else is the REST contract: 27 endpoints under
+`/api/v1`, no auth, CORS `*`, and **no websocket to the Go backend** — live progress is HTTP
+polling.
+
+## Commands
+
+| Intent | Command |
+|---|---|
+| install | `pip install -r requirements-dev.txt` |
+| test | `pytest -q` |
+| lint | `ruff check .` and `ruff format --check .` |
+| format | `ruff check --fix .` and `ruff format .` |
+| run (dev) | `reflex run` |
+| build image | `docker build -t openload-ui-reflex:local .` |
+
+`make` wraps exactly these; see `Makefile`.
+
+## Quirks — carried over from the monorepo, do not re-discover these
+
+- Background tasks must call the **sync** httpx clients via `asyncio.to_thread()`.
+- A generation counter (`_ar_gen`) stops stale polling loops when auto-refresh is toggled.
+- `datetime.fromisoformat` on Python < 3.11 cannot parse nanosecond RFC3339 timestamps;
+  `_fmt_dt()` in `app_info_state.py` strips sub-microsecond digits before parsing.
+- No node/bun on the development machine → `reflex compile` only runs inside Docker.
+- ruff isort config uses `lines-between-types = 1`: a blank line is required between an
+  `import x` block and a `from y import z` block.
+- The image is `python:3.14-slim`; local development is Python 3.11. Known drift.
+
+## Before opening a PR
+
+Run `pytest -q` and `ruff check .`. CI (`.github/workflows/ci.yaml`) runs the same thing; if the
+two disagree, CI is right and the local environment is stale.

@@ -1,0 +1,71 @@
+# openload-ui-reflex
+
+The OpenLoad web UI, built with [Reflex](https://reflex.dev).
+
+This repository is an **adapter**: it is one consumer of the HTTP contract exposed by
+[`openload-core`](../openload-core). Nothing else. A different UI framework would be a new
+repository of the same shape — `openload-ui-<framework>` — not a change to this one.
+
+## The only coupling: `BACKEND_URL`
+
+| | |
+|---|---|
+| Read in | `openload/core/api/_base.py` |
+| Default | `http://openload-backend:8182` |
+| Transport | REST only — **no websocket is opened to the Go backend** |
+| Auth | none |
+| Endpoints used | 27 (`/api/v1/*`) |
+| Live progress | HTTP polling of `/api/v1/runs/:id/progress` |
+
+Because the coupling is this narrow, swapping the UI means changing one image reference in
+`openload-core/deployment/`, not changing the backend.
+
+## Layout
+
+```
+openload/
+  pages/        one sub-package per page; registered in pages/__init__.py
+  states/       rx.State subclasses, one per page; registered in states/__init__.py
+  core/api/     httpx clients, one per resource
+  core/entities/ shared/models/   Pydantic models mirroring backend DTOs
+  shared/       components, constants, utils
+rxconfig.py     Reflex app config (ports, plugins)
+ruff.toml       lint + format rules
+tests/          pytest suite
+Dockerfile      standalone image; build context is this repository root
+```
+
+## Commands
+
+GNU make is the canonical entry point; PowerShell equivalents are given for Windows.
+
+| Intent | make | PowerShell |
+|---|---|---|
+| Install | `make install` | `pip install -r requirements-dev.txt` |
+| Test | `make test` | `pytest -q` |
+| Lint | `make lint` | `ruff check .` then `ruff format --check .` |
+| Format | `make fmt` | `ruff check --fix .` then `ruff format .` |
+| Run (dev) | `make run` | `reflex run` |
+| Build image | `make build` | `docker build -t openload-ui-reflex:local .` |
+
+### Running against the backend
+
+The UI is meant to run inside the `openload-core` compose project, which is where
+`BACKEND_URL=http://openload-backend:8182` resolves. From a checkout where this repository and
+`openload-core` are siblings:
+
+```bash
+docker compose -f ../openload-core/deployment/docker-compose.yaml \
+               -f ../openload-core/deployment/ui.reflex.yaml up -d --build
+```
+
+## Notes for contributors
+
+- **Never edit generated output**: `.web/`, `.states/`, `__pycache__/`. They are rebuilt by
+  `reflex compile` during the image build.
+- Background tasks must call the **synchronous** httpx clients through
+  `asyncio.to_thread()` — this is why the API clients are sync.
+- `reflex compile` needs node/bun and therefore runs only inside Docker on machines without
+  them. Local verification is `python -m compileall openload`, an import check, `pytest`, `ruff`.
+- The image is built on `python:3.14-slim` while local development uses Python 3.11. This is a
+  known inconsistency to reconcile — see `docs/` in `openload-core`.
