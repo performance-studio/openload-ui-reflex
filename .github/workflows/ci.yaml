@@ -29,3 +29,14 @@ jobs:
 
       - name: Test
         run: pytest -q
+
+  # This repository is consumed by openload-core as a *build context*, never as a
+  # published image, so "the image builds" is the entire delivery contract. If this
+  # job is green, `docker compose up -d --build` over there has something to build.
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the image
+        run: docker build -t openload-ui-reflex:ci .
