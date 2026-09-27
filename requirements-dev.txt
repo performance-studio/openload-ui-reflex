@@ -2,7 +2,13 @@
 -r requirements.txt
 
 # Code quality tools
-ruff>=0.4.0
+#
+# Pinned, not a floor. Ruff's formatter output changes between releases, so a floor
+# installs whatever is newest on the CI runner and reports failures that a local
+# environment cannot reproduce. That is not hypothetical: CI took 0.16.9 while a
+# working copy still had 0.15.11, and the two disagreed about tests/test_api_clients.py.
+# Formatting is only checkable against an exact version, so this is one.
+ruff==0.16.9
 
 # Testing
 pytest>=8.0
