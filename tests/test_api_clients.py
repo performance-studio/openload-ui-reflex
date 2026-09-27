@@ -8,6 +8,7 @@ import httpx
 # Helpers
 # ---------------------------------------------------------------------------
 
+
 def _mock_response(status_code: int, json_body) -> httpx.Response:
     """Build a minimal httpx.Response without making a real request."""
     response = MagicMock(spec=httpx.Response)
@@ -32,6 +33,7 @@ def _network_error() -> httpx.ConnectError:
 # ---------------------------------------------------------------------------
 # AnalyticsAPIClient
 # ---------------------------------------------------------------------------
+
 
 class TestAnalyticsClientGetRuns:
     """get_runs() must return RunsResponse with error set on failure."""
@@ -63,7 +65,8 @@ class TestAnalyticsClientGetRuns:
     def test_success_returns_empty_error(self):
         resp = self._call(
             _mock_response(200, {"runs": [], "total": 0, "page": 1, "page_size": 10}),
-            page=1, page_size=10,
+            page=1,
+            page_size=10,
         )
         assert resp.error == ""
 
@@ -156,6 +159,7 @@ class TestAnalyticsClientBatchGetRuns:
 # ProjectAPIClient
 # ---------------------------------------------------------------------------
 
+
 class TestProjectClientListProjectsPaginated:
     """list_projects_paginated() must return ProjectsResponse with error set on failure."""
 
@@ -193,9 +197,7 @@ class TestProjectClientListProjectsPaginated:
 
     def test_success_returns_empty_error(self):
         mock_client = MagicMock()
-        mock_client.get.return_value = _mock_response(
-            200, {"projects": [], "total": 0, "page": 1, "page_size": 20}
-        )
+        mock_client.get.return_value = _mock_response(200, {"projects": [], "total": 0, "page": 1, "page_size": 20})
 
         from openload.core.api.project_client import ProjectAPIClient
 
@@ -235,31 +237,38 @@ class TestProjectClientGetProject:
 # PagedResponse error field
 # ---------------------------------------------------------------------------
 
+
 class TestPagedResponseErrorField:
     """The error field must be present on all PagedResponse subclasses."""
 
     def test_runs_response_default_error_empty(self):
         from openload.shared.models.response import RunsResponse
+
         assert RunsResponse().error == ""
 
     def test_projects_response_default_error_empty(self):
         from openload.shared.models.response import ProjectsResponse
+
         assert ProjectsResponse().error == ""
 
     def test_services_response_default_error_empty(self):
         from openload.shared.models.response import ServicesResponse
+
         assert ServicesResponse().error == ""
 
     def test_error_events_response_default_error_empty(self):
         from openload.shared.models.response import ErrorEventsResponse
+
         assert ErrorEventsResponse().error == ""
 
     def test_runs_response_accepts_error(self):
         from openload.shared.models.response import RunsResponse
+
         resp = RunsResponse(error="Connection refused")
         assert resp.error == "Connection refused"
 
     def test_projects_response_accepts_error(self):
         from openload.shared.models.response import ProjectsResponse
+
         resp = ProjectsResponse(error="timeout")
         assert resp.error == "timeout"
