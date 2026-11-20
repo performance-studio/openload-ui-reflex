@@ -3,10 +3,11 @@
 # Requires GNU make. On Windows without make, use the PowerShell equivalents in
 # README.md — this file is the canonical list of what those commands must do.
 
-.PHONY: help install test lint fmt run build docker
+.PHONY: help install verify test lint fmt run build docker
 
 help:
 	@echo "make install  - install runtime + development dependencies"
+	@echo "make verify   - lint, import check, and test"
 	@echo "make test     - run the test suite"
 	@echo "make lint     - ruff check + format check (no writes)"
 	@echo "make fmt      - ruff autofix + format"
@@ -16,6 +17,10 @@ help:
 
 install:
 	pip install -r requirements-dev.txt
+
+verify: lint
+	python -c "import openload, openload.pages, openload.states"
+	pytest -q
 
 test:
 	pytest -q
@@ -35,4 +40,4 @@ build:
 	docker build -t openload-ui-reflex:local .
 
 docker:
-	docker compose -f ../openload-core/deployment/docker-compose.yaml -f ../openload-core/deployment/ui.reflex.yaml up -d --build
+	docker compose -f ../openload-core/docker-compose.yaml -f ../openload-core/docker-compose.dev.yaml up -d --build

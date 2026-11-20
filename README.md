@@ -55,8 +55,8 @@ The UI is meant to run inside the `openload-core` compose project, which is wher
 `openload-core` are siblings:
 
 ```bash
-docker compose -f ../openload-core/deployment/docker-compose.yaml \
-               -f ../openload-core/deployment/ui.reflex.yaml up -d --build
+docker compose -f ../openload-core/docker-compose.yaml \
+               -f ../openload-core/docker-compose.dev.yaml up -d --build
 ```
 
 ## Notes for contributors
