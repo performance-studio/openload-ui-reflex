@@ -3,7 +3,7 @@
 
 # Global settings
 line-length = 120
-exclude = [".venv", "__pycache__", ".web", ".states"]
+exclude = [".venv", ".contract", "__pycache__", ".web", ".states", "openload/core/api/generated"]
 
 [lint]
 # Enable multiple rule sets

@@ -12,7 +12,8 @@ contract. A different framework is a *new repository of the same shape*, not a c
 | `openload/pages/**` | one sub-package per page; registered in `pages/__init__.py` |
 | `openload/states/**` | `rx.State` subclasses, one per page; registered in `states/__init__.py` |
 | `openload/core/api/**` | httpx clients, one per backend resource |
-| `openload/core/entities/**`, `openload/shared/models/**` | Pydantic models mirroring backend DTOs |
+| `openload/core/api/generated/**` | generated Pydantic transport models and contract metadata |
+| `openload/core/entities/**`, `openload/shared/models/**` | UI presentation models and client error state |
 | `openload/shared/**` | components, constants, utils |
 | `rxconfig.py`, `ruff.toml`, `requirements*.txt`, `Dockerfile`, `tests/` | project setup |
 
@@ -20,7 +21,7 @@ contract. A different framework is a *new repository of the same shape*, not a c
 
 - No database access, no SQL, no domain rules that belong to `openload-core`.
 - No knowledge of `openload-core` internals — only the HTTP contract.
-- Never edit generated output: `.web/`, `.states/`, `__pycache__/`.
+- Never edit generated output: `.web/`, `.states/`, `__pycache__/`, or `openload/core/api/generated/`.
 
 ## The only coupling
 
@@ -33,7 +34,10 @@ polling.
 
 | Intent | Command |
 |---|---|
-| install | `pip install -r requirements-dev.txt` |
+| install | `pip install --require-hashes -r requirements-dev.txt` |
+| lock dependencies | `make lock` |
+| generate models | `make generate` |
+| check generated models | `make check-generated` |
 | test | `pytest -q` |
 | lint | `ruff check .` and `ruff format --check .` |
 | format | `ruff check --fix .` and `ruff format .` |
@@ -57,5 +61,4 @@ polling.
 
 ## Before opening a PR
 
-Run `pytest -q` and `ruff check .`. CI (`.github/workflows/ci.yaml`) runs the same thing; if the
-two disagree, CI is right and the local environment is stale.
+Run `make verify`. It checks generated models, Ruff formatting, imports, and pytest.

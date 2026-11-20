@@ -4,6 +4,8 @@ import logging
 
 import httpx
 
+from pydantic import ValidationError
+
 from ...shared.models import (
     DatasetEntity,
     MutationResponse,
@@ -11,7 +13,9 @@ from ...shared.models import (
     RowsResponse,
 )
 from ...shared.models.prepare_data import DatasetModel
+from . import generated as transport
 from ._base import BaseAPIClient
+from ._generated import ui_data, validate_list
 
 logger = logging.getLogger(__name__)
 
@@ -27,8 +31,9 @@ class PrepareDataAPIClient(BaseAPIClient):
             base_url = cls._get_base_url()
             response = client.get(f"{base_url}/api/v1/datasets", params=filters)
             response.raise_for_status()
-            return [DatasetEntity.model_validate(d) for d in response.json()]
-        except httpx.HTTPError as exc:
+            payload = validate_list(transport.DatasetListItem, response.json())
+            return [DatasetEntity.model_validate(ui_data(item)) for item in payload]
+        except (httpx.HTTPError, ValidationError) as exc:
             logger.warning("list_datasets failed: %s", exc)
             return []
 
@@ -40,8 +45,9 @@ class PrepareDataAPIClient(BaseAPIClient):
             base_url = cls._get_base_url()
             response = client.get(f"{base_url}/api/v1/datasets/{dataset_id}")
             response.raise_for_status()
-            return DatasetModel.model_validate(response.json())
-        except httpx.HTTPError as exc:
+            payload = transport.Dataset.model_validate(response.json())
+            return DatasetModel.model_validate(ui_data(payload))
+        except (httpx.HTTPError, ValidationError) as exc:
             logger.warning("get_dataset(%s) failed: %s", dataset_id, exc)
             return None
 
@@ -56,7 +62,8 @@ class PrepareDataAPIClient(BaseAPIClient):
                 json=payload,
             )
             response.raise_for_status()
-            return MutationResponse(ok=True, data=response.json())
+            payload = transport.Dataset.model_validate(response.json())
+            return MutationResponse(ok=True, data=ui_data(payload))
         except httpx.HTTPStatusError as exc:
             response = exc.response
             return MutationResponse(
@@ -64,7 +71,7 @@ class PrepareDataAPIClient(BaseAPIClient):
                 status_code=response.status_code if response else None,
                 error=response.text if response else str(exc),
             )
-        except httpx.HTTPError as exc:
+        except (httpx.HTTPError, ValidationError) as exc:
             return MutationResponse(ok=False, error=str(exc))
 
     @classmethod
@@ -78,7 +85,8 @@ class PrepareDataAPIClient(BaseAPIClient):
                 json=payload,
             )
             response.raise_for_status()
-            return MutationResponse(ok=True, data=response.json())
+            payload = transport.Dataset.model_validate(response.json())
+            return MutationResponse(ok=True, data=ui_data(payload))
         except httpx.HTTPStatusError as exc:
             response = exc.response
             return MutationResponse(
@@ -86,7 +94,7 @@ class PrepareDataAPIClient(BaseAPIClient):
                 status_code=response.status_code if response else None,
                 error=response.text if response else str(exc),
             )
-        except httpx.HTTPError as exc:
+        except (httpx.HTTPError, ValidationError) as exc:
             return MutationResponse(ok=False, error=str(exc))
 
     @classmethod
@@ -98,7 +106,7 @@ class PrepareDataAPIClient(BaseAPIClient):
             response = client.delete(f"{base_url}/api/v1/datasets/{dataset_id}")
             response.raise_for_status()
             return MutationResponse(ok=True)
-        except httpx.HTTPError as exc:
+        except (httpx.HTTPError, ValidationError) as exc:
             return MutationResponse(ok=False, error=str(exc))
 
     @classmethod
@@ -113,7 +121,8 @@ class PrepareDataAPIClient(BaseAPIClient):
                 timeout=650.0,
             )
             response.raise_for_status()
-            return MutationResponse(ok=True, data=response.json())
+            payload = transport.Dataset.model_validate(response.json())
+            return MutationResponse(ok=True, data=ui_data(payload))
         except httpx.HTTPStatusError as exc:
             response = exc.response
             return MutationResponse(
@@ -121,7 +130,7 @@ class PrepareDataAPIClient(BaseAPIClient):
                 status_code=response.status_code if response else None,
                 error=response.text if response else str(exc),
             )
-        except httpx.HTTPError as exc:
+        except (httpx.HTTPError, ValidationError) as exc:
             return MutationResponse(ok=False, error=str(exc))
 
     @classmethod
@@ -136,8 +145,9 @@ class PrepareDataAPIClient(BaseAPIClient):
                 timeout=150.0,
             )
             response.raise_for_status()
-            return PreviewResponse.model_validate(response.json())
-        except httpx.HTTPError:
+            payload = transport.DatasetPreviewResponse.model_validate(response.json())
+            return PreviewResponse.model_validate(ui_data(payload))
+        except (httpx.HTTPError, ValidationError):
             return PreviewResponse(rows=[])
 
     @classmethod
@@ -151,7 +161,8 @@ class PrepareDataAPIClient(BaseAPIClient):
                 timeout=650.0,
             )
             response.raise_for_status()
-            return MutationResponse(ok=True, data=response.json())
+            payload = transport.Dataset.model_validate(response.json())
+            return MutationResponse(ok=True, data=ui_data(payload))
         except httpx.HTTPStatusError as exc:
             response = exc.response
             return MutationResponse(
@@ -159,7 +170,7 @@ class PrepareDataAPIClient(BaseAPIClient):
                 status_code=response.status_code if response else None,
                 error=response.text if response else str(exc),
             )
-        except httpx.HTTPError as exc:
+        except (httpx.HTTPError, ValidationError) as exc:
             return MutationResponse(ok=False, error=str(exc))
 
     @classmethod
@@ -172,7 +183,8 @@ class PrepareDataAPIClient(BaseAPIClient):
                 f"{base_url}/api/v1/datasets/{dataset_id}/clone",
             )
             response.raise_for_status()
-            return MutationResponse(ok=True, data=response.json())
+            payload = transport.Dataset.model_validate(response.json())
+            return MutationResponse(ok=True, data=ui_data(payload))
         except httpx.HTTPStatusError as exc:
             response = exc.response
             return MutationResponse(
@@ -180,7 +192,7 @@ class PrepareDataAPIClient(BaseAPIClient):
                 status_code=response.status_code if response else None,
                 error=response.text if response else str(exc),
             )
-        except httpx.HTTPError as exc:
+        except (httpx.HTTPError, ValidationError) as exc:
             return MutationResponse(ok=False, error=str(exc))
 
     @classmethod
@@ -194,6 +206,7 @@ class PrepareDataAPIClient(BaseAPIClient):
                 params={"page": page, "page_size": page_size},
             )
             response.raise_for_status()
-            return RowsResponse.model_validate(response.json())
-        except httpx.HTTPError:
+            payload = transport.DatasetRowsResponse.model_validate(response.json())
+            return RowsResponse.model_validate(ui_data(payload))
+        except (httpx.HTTPError, ValidationError):
             return RowsResponse(rows=[], total=0, page=page, page_size=page_size)

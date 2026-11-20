@@ -26,8 +26,8 @@ Because the coupling is this narrow, swapping the UI means changing one image re
 openload/
   pages/        one sub-package per page; registered in pages/__init__.py
   states/       rx.State subclasses, one per page; registered in states/__init__.py
-  core/api/     httpx clients, one per resource
-  core/entities/ shared/models/   Pydantic models mirroring backend DTOs
+  core/api/     httpx clients plus generated backend transport models
+  core/entities/ shared/models/   UI presentation models and client error state
   shared/       components, constants, utils
 rxconfig.py     Reflex app config (ports, plugins)
 ruff.toml       lint + format rules
@@ -63,8 +63,8 @@ docker compose -f ../openload-core/docker-compose.yaml \
 
 ## Notes for contributors
 
-- **Never edit generated output**: `.web/`, `.states/`, `__pycache__/`. They are rebuilt by
-  `reflex compile` during the image build.
+- **Never edit generated output**: `.web/`, `.states/`, `__pycache__/`, or `openload/core/api/generated/`.
+  Run `make generate` after updating `OPENLOAD_CORE_REF` to a merged core revision.
 - Background tasks must call the **synchronous** httpx clients through
   `asyncio.to_thread()` — this is why the API clients are sync.
 - `reflex compile` needs node/bun and therefore runs only inside Docker on machines without

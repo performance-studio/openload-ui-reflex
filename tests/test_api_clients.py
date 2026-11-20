@@ -70,6 +70,11 @@ class TestAnalyticsClientGetRuns:
         )
         assert resp.error == ""
 
+    def test_contract_error_sets_error_field(self):
+        resp = self._call(_mock_response(200, {"runs": None}), page=1, page_size=10)
+        assert resp.error != ""
+        assert resp.runs == []
+
     def test_network_error_sets_error_field(self):
         resp = self._call_with_error(_network_error())
         assert resp.error != ""
@@ -217,6 +222,18 @@ class TestProjectClientListProjectsPaginated:
 
 class TestProjectClientGetProject:
     """get_project() must return None on failure."""
+
+    def test_contract_error_returns_none(self):
+        mock_client = MagicMock()
+        mock_client.get.return_value = _mock_response(200, [])
+
+        from openload.core.api.project_client import ProjectAPIClient
+
+        with (
+            patch.object(ProjectAPIClient, "_get_client", return_value=mock_client),
+            patch.object(ProjectAPIClient, "_get_base_url", return_value="http://localhost:8182"),
+        ):
+            assert ProjectAPIClient.get_project("broken") is None
 
     def test_network_error_returns_none(self):
         from openload.core.api.project_client import ProjectAPIClient

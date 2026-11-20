@@ -14,6 +14,26 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - id: contract-ref
+        run: echo "ref=$(cat OPENLOAD_CORE_REF)" >> "$GITHUB_OUTPUT"
+
+      - id: app-token
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ secrets.OPENLOAD_CROSS_REPO_APP_ID }}
+          private-key: ${{ secrets.OPENLOAD_CROSS_REPO_APP_PRIVATE_KEY }}
+          owner: performance-studio
+          repositories: openload-core
+          permission-contents: read
+
+      - name: Check out the pinned API contract
+        uses: actions/checkout@v4
+        with:
+          repository: performance-studio/openload-core
+          ref: ${{ steps.contract-ref.outputs.ref }}
+          token: ${{ steps.app-token.outputs.token }}
+          path: .contract/openload-core
+
       - uses: actions/setup-python@v5
         with:
           python-version-file: .python-version
@@ -25,6 +45,12 @@ jobs:
 
       - name: Verify
         run: make verify
+        env:
+          OPENLOAD_CORE_CHECKOUT: ${{ github.workspace }}/.contract/openload-core
+
+      - name: Remove the contract checkout
+        if: always()
+        run: rm -rf .contract
 
   image:
     runs-on: ubuntu-latest

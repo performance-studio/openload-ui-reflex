@@ -4,12 +4,16 @@ import logging
 
 import httpx
 
+from pydantic import ValidationError
+
 from ...shared.models import (
     MutationResponse,
     ScheduledRunEntity,
 )
 from ...shared.models.response import ExecutionsResponse
+from . import generated as transport
 from ._base import BaseAPIClient
+from ._generated import ui_data, validate_list
 
 logger = logging.getLogger(__name__)
 
@@ -25,8 +29,9 @@ class ScheduledAPIClient(BaseAPIClient):
             base_url = cls._get_base_url()
             response = client.get(f"{base_url}/api/v1/scheduled-runs", params=filters)
             response.raise_for_status()
-            return [ScheduledRunEntity.model_validate(r) for r in response.json()]
-        except httpx.HTTPError as exc:
+            payload = validate_list(transport.ScheduledRun, response.json())
+            return [ScheduledRunEntity.model_validate(ui_data(item)) for item in payload]
+        except (httpx.HTTPError, ValidationError) as exc:
             logger.warning("list_scheduled_runs failed: %s", exc)
             return []
 
@@ -38,8 +43,9 @@ class ScheduledAPIClient(BaseAPIClient):
             base_url = cls._get_base_url()
             response = client.get(f"{base_url}/api/v1/scheduled-runs/{scheduled_run_id}")
             response.raise_for_status()
-            return ScheduledRunEntity.model_validate(response.json())
-        except httpx.HTTPError as exc:
+            payload = transport.ScheduledRun.model_validate(response.json())
+            return ScheduledRunEntity.model_validate(ui_data(payload))
+        except (httpx.HTTPError, ValidationError) as exc:
             logger.warning("get_scheduled_run(%s) failed: %s", scheduled_run_id, exc)
             return None
 
@@ -51,7 +57,8 @@ class ScheduledAPIClient(BaseAPIClient):
             base_url = cls._get_base_url()
             response = client.post(f"{base_url}/api/v1/scheduled-runs", json=payload)
             response.raise_for_status()
-            return MutationResponse(ok=True, data=response.json())
+            payload = transport.ScheduledRun.model_validate(response.json())
+            return MutationResponse(ok=True, data=ui_data(payload))
         except httpx.HTTPStatusError as exc:
             response = exc.response
             return MutationResponse(
@@ -59,7 +66,7 @@ class ScheduledAPIClient(BaseAPIClient):
                 status_code=response.status_code if response else None,
                 error=response.text if response else str(exc),
             )
-        except httpx.HTTPError as exc:
+        except (httpx.HTTPError, ValidationError) as exc:
             return MutationResponse(ok=False, error=str(exc))
 
     @classmethod
@@ -71,7 +78,7 @@ class ScheduledAPIClient(BaseAPIClient):
             response = client.delete(f"{base_url}/api/v1/scheduled-runs/{scheduled_run_id}")
             response.raise_for_status()
             return MutationResponse(ok=True)
-        except httpx.HTTPError as exc:
+        except (httpx.HTTPError, ValidationError) as exc:
             return MutationResponse(ok=False, error=str(exc))
 
     @classmethod
@@ -85,8 +92,9 @@ class ScheduledAPIClient(BaseAPIClient):
                 json={"is_active": is_active},
             )
             response.raise_for_status()
-            return MutationResponse(ok=True, data=response.json())
-        except httpx.HTTPError as exc:
+            payload = transport.ScheduledRun.model_validate(response.json())
+            return MutationResponse(ok=True, data=ui_data(payload))
+        except (httpx.HTTPError, ValidationError) as exc:
             return MutationResponse(ok=False, error=str(exc))
 
     @classmethod
@@ -100,7 +108,8 @@ class ScheduledAPIClient(BaseAPIClient):
                 json=payload,
             )
             response.raise_for_status()
-            return MutationResponse(ok=True, data=response.json())
+            payload = transport.ScheduledRun.model_validate(response.json())
+            return MutationResponse(ok=True, data=ui_data(payload))
         except httpx.HTTPStatusError as exc:
             response = exc.response
             return MutationResponse(
@@ -108,7 +117,7 @@ class ScheduledAPIClient(BaseAPIClient):
                 status_code=response.status_code if response else None,
                 error=response.text if response else str(exc),
             )
-        except httpx.HTTPError as exc:
+        except (httpx.HTTPError, ValidationError) as exc:
             return MutationResponse(ok=False, error=str(exc))
 
     @classmethod
@@ -124,7 +133,8 @@ class ScheduledAPIClient(BaseAPIClient):
                 params={"page": page, "page_size": page_size},
             )
             response.raise_for_status()
-            return ExecutionsResponse.model_validate(response.json())
-        except httpx.HTTPError as exc:
+            payload = transport.RunsPage.model_validate(response.json())
+            return ExecutionsResponse.model_validate(ui_data(payload))
+        except (httpx.HTTPError, ValidationError) as exc:
             logger.warning("get_scheduled_run_executions(%s) failed: %s", scheduled_run_id, exc)
             return ExecutionsResponse(page=page, page_size=page_size, error=str(exc))
