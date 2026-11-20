@@ -25,10 +25,8 @@ contract. A different framework is a *new repository of the same shape*, not a c
 
 ## The only coupling
 
-`BACKEND_URL`, read in `openload/core/api/_base.py` (default
-`http://openload-backend:8182`). Everything else is the REST contract: 27 endpoints under
-`/api/v1`, no auth, CORS `*`, and **no websocket to the Go backend** — live progress is HTTP
-polling.
+`BACKEND_URL` and optional `BACKEND_API_TOKEN`, read in `openload/core/api/_base.py`. Everything else is the REST contract: 27 endpoints under
+`/api/v1`, optional bearer authentication, configured CORS origins, and **no websocket to the Go backend** — live progress is HTTP polling.
 
 ## Commands
 

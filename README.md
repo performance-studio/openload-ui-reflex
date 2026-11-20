@@ -13,7 +13,7 @@ repository of the same shape — `openload-ui-<framework>` — not a change to t
 | Read in | `openload/core/api/_base.py` |
 | Default | `http://openload-backend:8182` |
 | Transport | REST only — **no websocket is opened to the Go backend** |
-| Auth | none |
+| Auth | optional bearer token through `BACKEND_API_TOKEN` |
 | Endpoints used | 27 (`/api/v1/*`) |
 | Live progress | HTTP polling of `/api/v1/runs/:id/progress` |
 
