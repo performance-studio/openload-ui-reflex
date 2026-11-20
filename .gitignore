@@ -1,5 +1,7 @@
 assets/external/
 __pycache__/
+.pytest_cache/
+.ruff_cache/
 .web
 *.py[cod]
 *.db

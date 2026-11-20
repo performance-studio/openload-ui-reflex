@@ -1,6 +1,6 @@
 # openload-ui-reflex
 
-The OpenLoad web UI, built with [Reflex](https://reflex.dev).
+The OpenLoad web UI, built with [Reflex 0.11.0](https://reflex.dev/docs/changelog/upgrading/upgrading-to-0-11/).
 
 This repository is an **adapter**: it is one consumer of the HTTP contract exposed by
 [`openload-core`](../openload-core). Nothing else. A different UI framework would be a new
@@ -41,7 +41,9 @@ GNU make is the canonical entry point; PowerShell equivalents are given for Wind
 
 | Intent | make | PowerShell |
 |---|---|---|
-| Install | `make install` | `pip install -r requirements-dev.txt` |
+| Install | `make install` | `pip install --require-hashes -r requirements-dev.txt` |
+| Lock dependencies | `make lock` | `pip-compile --allow-unsafe --generate-hashes requirements.in -o requirements.txt` |
+| Verify | `make verify` | `ruff check . && ruff format --check . && pytest -q` |
 | Test | `make test` | `pytest -q` |
 | Lint | `make lint` | `ruff check .` then `ruff format --check .` |
 | Format | `make fmt` | `ruff check --fix .` then `ruff format .` |
@@ -67,5 +69,5 @@ docker compose -f ../openload-core/docker-compose.yaml \
   `asyncio.to_thread()` — this is why the API clients are sync.
 - `reflex compile` needs node/bun and therefore runs only inside Docker on machines without
   them. Local verification is `python -m compileall openload`, an import check, `pytest`, `ruff`.
-- The image is built on `python:3.14-slim` while local development uses Python 3.11. This is a
-  known inconsistency to reconcile — see `docs/` in `openload-core`.
+- The image and local development use Python 3.14. Runtime and development dependencies
+  are locked with hashes; run `make lock` after changing a `.in` file.

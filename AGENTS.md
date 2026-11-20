@@ -51,7 +51,9 @@ polling.
 - No node/bun on the development machine → `reflex compile` only runs inside Docker.
 - ruff isort config uses `lines-between-types = 1`: a blank line is required between an
   `import x` block and a `from y import z` block.
-- The image is `python:3.14-slim`; local development is Python 3.11. Known drift.
+- Python 3.14 is the standard local, CI, and container runtime.
+- Reflex 0.11 enforces same-origin browser requests in production. Keep single-port
+  production mode and leave `deploy_url` unset unless the public frontend origin differs.
 
 ## Before opening a PR
 

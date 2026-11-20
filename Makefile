@@ -3,7 +3,7 @@
 # Requires GNU make. On Windows without make, use the PowerShell equivalents in
 # README.md — this file is the canonical list of what those commands must do.
 
-.PHONY: help install verify test lint fmt run build docker
+.PHONY: help install verify test lint fmt lock run build docker
 
 help:
 	@echo "make install  - install runtime + development dependencies"
@@ -11,12 +11,17 @@ help:
 	@echo "make test     - run the test suite"
 	@echo "make lint     - ruff check + format check (no writes)"
 	@echo "make fmt      - ruff autofix + format"
+	@echo "make lock     - regenerate hashed Python dependency locks"
 	@echo "make run      - run the Reflex dev server (honours BACKEND_URL)"
 	@echo "make build    - build the container image locally"
 	@echo "make docker   - run against the sibling openload-core compose project"
 
 install:
-	pip install -r requirements-dev.txt
+	pip install --require-hashes -r requirements-dev.txt
+
+lock:
+	pip-compile --upgrade --generate-hashes --allow-unsafe requirements.in --output-file requirements.txt
+	pip-compile --upgrade --generate-hashes --allow-unsafe requirements-dev.in --output-file requirements-dev.txt
 
 verify: lint
 	python -c "import openload, openload.pages, openload.states"
