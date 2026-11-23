@@ -17,7 +17,7 @@ Ruff is a fast, all-in-one Python linter and formatter written in Rust. It combi
 
 ```bash
 cd openload_front
-pip install -r requirements-dev.txt
+pip install --require-hashes -r requirements-dev.txt
 ```
 
 ### Option 2: Install Ruff standalone

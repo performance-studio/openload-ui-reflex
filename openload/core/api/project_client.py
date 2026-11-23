@@ -4,13 +4,17 @@ import logging
 
 import httpx
 
+from pydantic import ValidationError
+
 from ...shared.models import (
     MutationResponse,
     ProjectsResponse,
     ServicesResponse,
 )
 from ..entities.project_models import ProjectModel, ServiceModel
+from . import generated as transport
 from ._base import BaseAPIClient
+from ._generated import ui_data, validate_list
 
 logger = logging.getLogger(__name__)
 
@@ -24,8 +28,9 @@ class ProjectAPIClient(BaseAPIClient):
             r = cls._get_client()
             response = r.get(f"{cls._get_base_url()}/api/v1/projects")
             response.raise_for_status()
-            return [ProjectModel.model_validate(p) for p in response.json()]
-        except httpx.HTTPError as exc:
+            payload = validate_list(transport.Project, response.json())
+            return [ProjectModel.model_validate(ui_data(item)) for item in payload]
+        except (httpx.HTTPError, ValidationError) as exc:
             logger.warning("list_projects failed: %s", exc)
             return []
 
@@ -39,8 +44,9 @@ class ProjectAPIClient(BaseAPIClient):
                 params={"page": page, "page_size": page_size},
             )
             response.raise_for_status()
-            return ProjectsResponse.model_validate(response.json())
-        except httpx.HTTPError as exc:
+            payload = transport.ProjectsPage.model_validate(response.json())
+            return ProjectsResponse.model_validate(ui_data(payload))
+        except (httpx.HTTPError, ValidationError) as exc:
             logger.warning("list_projects_paginated failed: %s", exc)
             return ProjectsResponse(projects=[], total=0, page=page, page_size=page_size, error=str(exc))
 
@@ -60,8 +66,9 @@ class ProjectAPIClient(BaseAPIClient):
                 params={"page": page, "page_size": page_size},
             )
             response.raise_for_status()
-            return ServicesResponse.model_validate(response.json())
-        except httpx.HTTPError as exc:
+            payload = transport.ServicesPage.model_validate(response.json())
+            return ServicesResponse.model_validate(ui_data(payload))
+        except (httpx.HTTPError, ValidationError) as exc:
             logger.warning("list_services_paginated(%s) failed: %s", project_iid, exc)
             return ServicesResponse(services=[], total=0, page=page, page_size=page_size, error=str(exc))
 
@@ -71,8 +78,9 @@ class ProjectAPIClient(BaseAPIClient):
             r = cls._get_client()
             response = r.get(f"{cls._get_base_url()}/api/v1/projects/{iid}")
             response.raise_for_status()
-            return ProjectModel.model_validate(response.json())
-        except httpx.HTTPError as exc:
+            payload = transport.Project.model_validate(response.json())
+            return ProjectModel.model_validate(ui_data(payload))
+        except (httpx.HTTPError, ValidationError) as exc:
             logger.warning("get_project(%s) failed: %s", iid, exc)
             return None
 
@@ -82,10 +90,11 @@ class ProjectAPIClient(BaseAPIClient):
             r = cls._get_client()
             response = r.post(f"{cls._get_base_url()}/api/v1/projects", json=payload)
             response.raise_for_status()
-            return MutationResponse(ok=True, data=response.json())
+            payload = transport.Project.model_validate(response.json())
+            return MutationResponse(ok=True, data=ui_data(payload))
         except httpx.HTTPStatusError as exc:
             return MutationResponse(ok=False, status_code=exc.response.status_code, error=exc.response.text)
-        except httpx.HTTPError as exc:
+        except (httpx.HTTPError, ValidationError) as exc:
             return MutationResponse(ok=False, error=str(exc))
 
     @classmethod
@@ -94,8 +103,9 @@ class ProjectAPIClient(BaseAPIClient):
             r = cls._get_client()
             response = r.get(f"{cls._get_base_url()}/api/v1/projects/{project_iid}/services")
             response.raise_for_status()
-            return [ServiceModel.model_validate(s) for s in response.json()]
-        except httpx.HTTPError as exc:
+            payload = validate_list(transport.Service, response.json())
+            return [ServiceModel.model_validate(ui_data(item)) for item in payload]
+        except (httpx.HTTPError, ValidationError) as exc:
             logger.warning("list_services(%s) failed: %s", project_iid, exc)
             return []
 
@@ -105,8 +115,9 @@ class ProjectAPIClient(BaseAPIClient):
             r = cls._get_client()
             response = r.get(f"{cls._get_base_url()}/api/v1/projects/{project_iid}/services/{service_iid}")
             response.raise_for_status()
-            return ServiceModel.model_validate(response.json())
-        except httpx.HTTPError as exc:
+            payload = transport.Service.model_validate(response.json())
+            return ServiceModel.model_validate(ui_data(payload))
+        except (httpx.HTTPError, ValidationError) as exc:
             logger.warning("get_service(%s/%s) failed: %s", project_iid, service_iid, exc)
             return None
 
@@ -119,10 +130,11 @@ class ProjectAPIClient(BaseAPIClient):
                 json=payload,
             )
             response.raise_for_status()
-            return MutationResponse(ok=True, data=response.json())
+            payload = transport.Service.model_validate(response.json())
+            return MutationResponse(ok=True, data=ui_data(payload))
         except httpx.HTTPStatusError as exc:
             return MutationResponse(ok=False, status_code=exc.response.status_code, error=exc.response.text)
-        except httpx.HTTPError as exc:
+        except (httpx.HTTPError, ValidationError) as exc:
             return MutationResponse(ok=False, error=str(exc))
 
     @classmethod
@@ -134,10 +146,11 @@ class ProjectAPIClient(BaseAPIClient):
                 json=payload,
             )
             response.raise_for_status()
-            return MutationResponse(ok=True, data=response.json())
+            payload = transport.Project.model_validate(response.json())
+            return MutationResponse(ok=True, data=ui_data(payload))
         except httpx.HTTPStatusError as exc:
             return MutationResponse(ok=False, status_code=exc.response.status_code, error=exc.response.text)
-        except httpx.HTTPError as exc:
+        except (httpx.HTTPError, ValidationError) as exc:
             return MutationResponse(ok=False, error=str(exc))
 
     @classmethod
@@ -149,7 +162,7 @@ class ProjectAPIClient(BaseAPIClient):
             return MutationResponse(ok=True)
         except httpx.HTTPStatusError as exc:
             return MutationResponse(ok=False, status_code=exc.response.status_code, error=exc.response.text)
-        except httpx.HTTPError as exc:
+        except (httpx.HTTPError, ValidationError) as exc:
             return MutationResponse(ok=False, error=str(exc))
 
     @classmethod
@@ -161,10 +174,11 @@ class ProjectAPIClient(BaseAPIClient):
                 json=payload,
             )
             response.raise_for_status()
-            return MutationResponse(ok=True, data=response.json())
+            payload = transport.Service.model_validate(response.json())
+            return MutationResponse(ok=True, data=ui_data(payload))
         except httpx.HTTPStatusError as exc:
             return MutationResponse(ok=False, status_code=exc.response.status_code, error=exc.response.text)
-        except httpx.HTTPError as exc:
+        except (httpx.HTTPError, ValidationError) as exc:
             return MutationResponse(ok=False, error=str(exc))
 
     @classmethod
@@ -176,5 +190,5 @@ class ProjectAPIClient(BaseAPIClient):
             return MutationResponse(ok=True)
         except httpx.HTTPStatusError as exc:
             return MutationResponse(ok=False, status_code=exc.response.status_code, error=exc.response.text)
-        except httpx.HTTPError as exc:
+        except (httpx.HTTPError, ValidationError) as exc:
             return MutationResponse(ok=False, error=str(exc))

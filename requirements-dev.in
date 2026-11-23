@@ -1,0 +1,5 @@
+-r requirements.in
+datamodel-code-generator>=0.35,<1
+pip-tools>=7.5,<8
+pytest>=8,<10
+ruff==0.16.9

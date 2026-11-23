@@ -36,8 +36,12 @@ class BaseAPIClient:
         if cls._client is None:
             with cls._lock:
                 if cls._client is None:
+                    headers = {}
+                    if token := os.getenv("BACKEND_API_TOKEN", "").strip():
+                        headers["Authorization"] = f"Bearer {token}"
                     cls._client = httpx.Client(
                         timeout=30.0,
+                        headers=headers,
                         # Explicit pool limits prevent exhaustion under heavy live-poll load.
                         # 20 keepalive connections per subclass covers analytics + project
                         # calls; 40 total gives headroom across all four client subclasses.
