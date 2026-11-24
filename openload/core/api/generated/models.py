@@ -773,6 +773,10 @@ class Run(BaseModel):
     scheduled_run_id: str | None = Field(
         None, description="Set when this run was triggered by a schedule"
     )
+    client_request_id: str | None = Field(
+        None,
+        description="Optional idempotency identifier supplied by an automation client",
+    )
     project_iid: str | None = None
     service_iid: str | None = None
     request_stats: list[RequestStat] | None = Field(
