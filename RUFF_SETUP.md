@@ -1,5 +1,7 @@
 # Ruff Python Code Quality Setup
 
+[English](RUFF_SETUP.md) | [Русский](RUFF_SETUP.ru.md)
+
 This project uses **Ruff**, a fast Python linter and formatter, to maintain code quality and consistency.
 
 ## What is Ruff?

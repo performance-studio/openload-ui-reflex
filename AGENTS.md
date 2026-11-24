@@ -14,7 +14,7 @@ contract. A different framework is a *new repository of the same shape*, not a c
 | `openload/core/api/**` | httpx clients, one per backend resource |
 | `openload/core/api/generated/**` | generated Pydantic transport models and contract metadata |
 | `openload/core/entities/**`, `openload/shared/models/**` | UI presentation models and client error state |
-| `openload/shared/**` | components, constants, utils |
+| `openload/shared/**` | components, constants, translations, utils |
 | `rxconfig.py`, `ruff.toml`, `requirements*.txt`, `Dockerfile`, `tests/` | project setup |
 
 ## What this repo must NOT contain
@@ -56,6 +56,8 @@ contract. A different framework is a *new repository of the same shape*, not a c
 - Python 3.14 is the standard local, CI, and container runtime.
 - Reflex 0.11 enforces same-origin browser requests in production. Keep single-port
   production mode and leave `deploy_url` unset unless the public frontend origin differs.
+- Add every new visible English string to `openload/shared/i18n_ru.py`. `base_page` applies the
+  translations reactively. Do not translate component values, routes, or backend identifiers.
 
 ## Before opening a PR
 

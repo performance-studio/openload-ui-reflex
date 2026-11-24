@@ -1,10 +1,16 @@
 # openload-ui-reflex
 
+[English](README.md) | [Русский](README.ru.md)
+
 The OpenLoad web UI, built with [Reflex 0.11.0](https://reflex.dev/docs/changelog/upgrading/upgrading-to-0-11/).
 
 This repository is an **adapter**: it is one consumer of the HTTP contract exposed by
 [`openload-core`](../openload-core). Nothing else. A different UI framework would be a new
 repository of the same shape — `openload-ui-<framework>` — not a change to this one.
+
+## Interface language
+
+The UI defaults to English. Use the **RU** button in the upper-right corner to switch to Russian. Use **EN** to switch back. The browser stores the selection locally.
 
 ## The only coupling: `BACKEND_URL`
 

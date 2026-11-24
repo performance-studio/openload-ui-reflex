@@ -6,6 +6,7 @@ from .dataset_state import DatasetSelectionState
 from .grpc_route_state import GrpcRouteState
 from .http_route_state import HttpRouteState
 from .load_test_state import LoadTestState
+from .locale_state import LocaleState
 from .prep_data_state import PrepareDataState
 from .prep_data_wizard_state import PrepareDataWizardState
 from .project_state import ProjectState
@@ -22,6 +23,7 @@ __all__ = [
     "GrpcRouteState",
     "HttpRouteState",
     "LoadTestState",
+    "LocaleState",
     "PrepareDataState",
     "PrepareDataWizardState",
     "ProjectState",
