@@ -47,6 +47,7 @@ lines-between-types = 1
 # Allow unused imports in __init__.py and openload.py for public APIs and page registration
 "__init__.py" = ["F401"]
 "openload.py" = ["F401"]  # Pages are registered via @rx.page decorator as side effect of import
+"openload/shared/i18n_ru.py" = ["RUF001", "RUF002", "RUF003"]
 
 [format]
 # Code formatting rules
