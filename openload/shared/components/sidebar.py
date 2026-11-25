@@ -1,6 +1,26 @@
 import reflex as rx
 
-from ...states import SidebarState
+from ...states import LocaleState, SidebarState
+
+
+def language_toggle() -> rx.Component:
+    return rx.button(
+        rx.icon("languages"),
+        rx.cond(LocaleState.is_russian, "EN", "RU"),
+        aria_label=rx.cond(
+            LocaleState.is_russian,
+            "Switch to English",
+            "Switch to Russian",
+        ),
+        title=rx.cond(
+            LocaleState.is_russian,
+            "Switch to English",
+            "Switch to Russian",
+        ),
+        on_click=LocaleState.toggle_locale,
+        size="2",
+        variant="soft",
+    )
 
 
 def sidebar_item(text: str, icon: str, href: str) -> rx.Component:
@@ -83,6 +103,15 @@ def Sidebar() -> rx.Component:
                 rx.cond(
                     SidebarState.sidebar_open,
                     sidebar_item("Help & Support", "life-buoy", "/#"),
+                ),
+                rx.cond(
+                    SidebarState.sidebar_open,
+                    rx.hstack(
+                        language_toggle(),
+                        rx.color_mode.button(),
+                        spacing="2",
+                        padding="0.5rem",
+                    ),
                 ),
                 width="100%",
                 spacing="5",
