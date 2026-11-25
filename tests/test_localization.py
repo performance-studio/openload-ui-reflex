@@ -5,6 +5,7 @@ from types import SimpleNamespace
 import reflex as rx
 
 from openload import pages
+from openload.shared.components.sidebar import Sidebar
 from openload.shared.i18n import localize
 from openload.shared.i18n_ru import RUSSIAN
 from openload.states import LocaleState, SidebarState
@@ -50,6 +51,14 @@ def test_localization_preserves_option_values():
 
     assert item.value._var_value == "All projects"
     assert "locale_state" in item.children[0].contents._js_expr
+
+
+def test_sidebar_contains_locale_and_theme_controls():
+    component = repr(Sidebar())
+
+    assert "toggle_locale" in component
+    assert "toggleColorMode" in component
+    assert "sidebar_open" in component
 
 
 def test_every_page_uses_localization():
