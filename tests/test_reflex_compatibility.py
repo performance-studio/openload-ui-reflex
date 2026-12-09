@@ -1,7 +1,13 @@
 """Regression coverage for the Reflex 0.11 application boundary."""
 
+import asyncio
+
+from types import SimpleNamespace
+
 import pytest
 import reflex as rx
+
+import openload.states.run_analytics_state as analytics_state_module
 
 from openload import pages
 from openload.states import (
@@ -35,6 +41,46 @@ def test_background_handlers_remain_registered(state, handler_name):
 
     assert handler.is_background is True
     assert handler.fn.__name__ == handler_name
+
+
+def test_terminal_empty_history_clears_live_chart(monkeypatch):
+    async def no_sleep(_seconds):
+        return None
+
+    progress = SimpleNamespace(
+        status="failed",
+        history=[],
+        error_events=[],
+        total_requests=0,
+        total_failures=0,
+    )
+    monkeypatch.setattr(analytics_state_module.asyncio, "sleep", no_sleep)
+    monkeypatch.setattr(
+        analytics_state_module.AnalyticsAPIClient,
+        "get_run_progress",
+        lambda _run_id: progress,
+    )
+    monkeypatch.setattr(analytics_state_module, "get_run", lambda _run_id: None)
+    monkeypatch.setattr(analytics_state_module, "get_history_data", lambda _run_id: [])
+    monkeypatch.setattr(analytics_state_module, "get_request_stats", lambda *_args: [])
+    monkeypatch.setattr(
+        analytics_state_module,
+        "get_error_events",
+        lambda *_args: SimpleNamespace(events=[], total=0),
+    )
+
+    state = RunAnalyticsState()
+    state._is_polling = True
+    state._poll_generation = 1
+    state.analytics_chart_data = [{"requests": 123}]
+
+    async def run_handler():
+        async for _ in RunAnalyticsState.poll_progress.fn(state, "run-empty", 1):
+            pass
+
+    asyncio.run(run_handler())
+
+    assert state.analytics_chart_data == []
 
 
 def test_production_config_preserves_same_origin_single_port_mode():
