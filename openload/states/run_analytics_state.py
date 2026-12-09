@@ -399,8 +399,7 @@ class RunAnalyticsState(rx.State):
                     async with self:
                         if run_data is not None:
                             self.run_data = run_data
-                        if history_data:
-                            self.analytics_chart_data = chart_data
+                        self.analytics_chart_data = chart_data
                         self.request_stats = request_stats or []
                         self.error_events = final_error_events or []
                         self.error_events_total = final_error_total
