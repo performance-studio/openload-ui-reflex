@@ -11,12 +11,26 @@ import openload.states.run_analytics_state as analytics_state_module
 
 from openload import pages
 from openload.pages.analytics_run.common import run_analytics_loaded_view
+from openload.shared.components.base_page import base_page
 from openload.states import (
     AppInfoState,
     RunAnalyticsState,
     ScheduledRunsState,
 )
 from rxconfig import config
+
+
+def _rendered_nodes(component):
+    pending = [component.render()]
+    nodes = []
+    while pending:
+        node = pending.pop()
+        if isinstance(node, dict):
+            nodes.append(node)
+            pending.extend(node.values())
+        elif isinstance(node, (list, tuple)):
+            pending.extend(node)
+    return nodes
 
 
 @pytest.mark.parametrize("page_name", pages.__all__)
@@ -27,16 +41,7 @@ def test_page_factory_constructs_component(page_name):
 
 
 def test_planned_payload_wraps_long_values_without_horizontal_overflow():
-    rendered = run_analytics_loaded_view().render()
-    pending = [rendered]
-    nodes = []
-    while pending:
-        node = pending.pop()
-        if isinstance(node, dict):
-            nodes.append(node)
-            pending.extend(node.values())
-        elif isinstance(node, (list, tuple)):
-            pending.extend(node)
+    nodes = _rendered_nodes(run_analytics_loaded_view())
 
     assert all(node.get("name") != "SyntaxHighlighter" for node in nodes)
     payload_pre = next(
@@ -46,6 +51,15 @@ def test_planned_payload_wraps_long_values_without_horizontal_overflow():
     assert '["whiteSpace"] : "pre-wrap"' in styles
     assert '["overflowWrap"] : "anywhere"' in styles
     assert '["maxWidth"] : "100%"' in styles
+    assert '["minWidth"] : "0"' in styles
+
+
+def test_base_page_content_uses_remaining_flex_width():
+    nodes = _rendered_nodes(base_page(rx.box()))
+    content = next(node for node in nodes if any("margin-left 0.3s ease" in prop for prop in node.get("props", [])))
+    styles = " ".join(content["props"])
+    assert '["flex"] : "1"' in styles
+    assert '["width"] : "auto"' in styles
     assert '["minWidth"] : "0"' in styles
 
 
