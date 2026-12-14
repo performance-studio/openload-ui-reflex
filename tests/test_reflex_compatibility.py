@@ -10,6 +10,7 @@ import reflex as rx
 import openload.states.run_analytics_state as analytics_state_module
 
 from openload import pages
+from openload.pages.analytics_run.common import run_analytics_loaded_view
 from openload.states import (
     AppInfoState,
     RunAnalyticsState,
@@ -23,6 +24,29 @@ def test_page_factory_constructs_component(page_name):
     component = getattr(pages, page_name)()
 
     assert isinstance(component, rx.Component)
+
+
+def test_planned_payload_wraps_long_values_without_horizontal_overflow():
+    rendered = run_analytics_loaded_view().render()
+    pending = [rendered]
+    nodes = []
+    while pending:
+        node = pending.pop()
+        if isinstance(node, dict):
+            nodes.append(node)
+            pending.extend(node.values())
+        elif isinstance(node, (list, tuple)):
+            pending.extend(node)
+
+    assert all(node.get("name") != "SyntaxHighlighter" for node in nodes)
+    payload_pre = next(
+        node for node in nodes if node.get("name", "").strip('"') == "pre" and "planned_payload_json" in repr(node)
+    )
+    styles = " ".join(payload_pre["props"])
+    assert '["whiteSpace"] : "pre-wrap"' in styles
+    assert '["overflowWrap"] : "anywhere"' in styles
+    assert '["maxWidth"] : "100%"' in styles
+    assert '["minWidth"] : "0"' in styles
 
 
 @pytest.mark.parametrize(
